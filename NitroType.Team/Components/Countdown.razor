@@ -1,0 +1,61 @@
+﻿@code {
+    [Parameter]
+    public DateTime TargetDate { get; set; }
+
+    public string CountdownString { get; set; }
+    private Timer? timer;
+
+    protected override void OnInitialized()
+    {
+        timer = new Timer(TimerTick, null, TimeSpan.Zero, TimeSpan.FromSeconds(1));
+        /*UpdateCountdown();
+
+        timer = new System.Timers.Timer(1000);
+        timer.Elapsed += (sender, args) =>
+        {
+            InvokeAsync(() =>
+            {
+                UpdateCountdown();
+                StateHasChanged();
+            });
+        };
+        timer.Start();*/
+    }
+
+    private int tick = 0;
+    private void TimerTick(object? state)
+    {
+        _ = InvokeAsync(() =>
+        {
+            UpdateCountdown();
+            tick++; // force render even if countdown string doesn't change
+            StateHasChanged();
+        });
+    }
+
+    private void UpdateCountdown()
+    {
+        var now = DateTime.UtcNow;
+        var remaining = TargetDate - now;
+
+        if (remaining.TotalSeconds <= 0)
+        {
+            CountdownString = "Time's up!";
+        }
+        else
+        {
+            CountdownString = string.Format("{0:D1} days {1:D2}:{2:D2}:{3:D2}",
+                remaining.Days, remaining.Hours, remaining.Minutes, remaining.Seconds);
+            Console.WriteLine(CountdownString);
+        }
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+    }
+}
+
+<h3>Countdown Timer</h3>
+<p>@CountdownString</p>
+<p>Tick: @tick</p>
